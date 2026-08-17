@@ -1,0 +1,20 @@
+Lỗi quan hệ: 1-N(Department - Employee)
+Vị trí: employees = relationship("Employee", back_populates="department_id")
+Nguyên nhân: Tham số back_populates bắt buộc phải truyền vào tên thuộc tính relationship nhưng lại truyền tên cột khóa ngoại (department_id)
+Cách khắc phục: back_populates="department_id" -> back_populates="department"
+
+Lỗi quan hệ: 1-1(Employee - Device)
+Vị trí:
+- class Employee: device = relationship("Device", back_populates="employee")
+- class Device: employee_id = Column(Integer, ForeignKey("employees.id"))
+Nguyên nhân: cột employee_id chưa khai báo unique=True, dẫn tới việc một nhân viên vẫn có thể liên kết với nhiều thiết bị
+Cách khắc phục: 
+- class Employee: Thêm uselist=False vào khai báo device = relationship("Device", back_populates="employee", uselist=False)
+- class Device: Thêm unique=True vào cột employee_id = Column(Integer, ForeignKey("employees.id"), unique=True)
+
+Lỗi quan hệ: N-N(Student - Course)
+Vị trí: 
+- class Employee: projects = relationship("Project", back_populates="employees")
+- class Project: employees = relationship("Employee", back_populates="projects")
+Nguyên nhân: employee_project, cả hai thuộc tính relationship bị thiếu nên không thể kết nối bảng nào
+Cách khắc phục: thêm secondary=employee_project vào cả 2 thuộc tính relationship trong class Employee và class Project
